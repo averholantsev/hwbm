@@ -1,5 +1,5 @@
 import type { AudiencePoll, GameStatus, Letter, PhoneResult, SavedState, UsedLifelines } from './types';
-import { questionAt } from './questions';
+import { DEFAULT_QUESTION_SET, questionAt } from './questions';
 import {
   guaranteedAt,
   prizeAt,
@@ -32,6 +32,8 @@ export interface GameState {
   status: GameStatus;
   /** Индекс текущего вопроса 0–14 */
   questionIndex: number;
+  /** Номера наборов вопросов по позициям 0–14: какой вопрос (из первого или второго набора) задаётся на каждой позиции */
+  questionSet: number[];
   usedLifelines: UsedLifelines;
   /** Варианты, убранные «50:50» на текущем вопросе */
   hiddenOptions: Letter[];
@@ -61,7 +63,7 @@ export interface GameState {
 }
 
 export type Action =
-  | { type: 'START_NEW_GAME' }
+  | { type: 'START_NEW_GAME'; questionSet: number[] }
   | { type: 'CONTINUE_GAME'; saved: SavedState }
   | { type: 'SELECT_ANSWER'; letter: Letter }
   | { type: 'DESELECT' }
@@ -87,6 +89,7 @@ function startScreenState(saved: SavedState | null): GameState {
     phase: 'start',
     status: 'playing',
     questionIndex: 0,
+    questionSet: [...DEFAULT_QUESTION_SET],
     usedLifelines: UNUSED_LIFELINES,
     hiddenOptions: [],
     selected: null,
@@ -119,7 +122,7 @@ export function createInitialState(): GameState {
 const isAnswering = (phase: Phase): boolean => phase === 'thinking' || phase === 'selected';
 
 function reveal(state: GameState): GameState {
-  const question = questionAt(state.questionIndex);
+  const question = questionAt(state.questionSet, state.questionIndex);
   const correct = state.locked === question.correct;
   let status: GameStatus = state.status;
   let finalWin = state.finalWin;
@@ -155,6 +158,7 @@ export function gameReducer(state: GameState, action: Action): GameState {
         phase: 'thinking',
         status: 'playing',
         questionIndex: 0,
+        questionSet: [...action.questionSet],
         usedLifelines: UNUSED_LIFELINES,
         hiddenOptions: [],
         selected: null,
@@ -180,6 +184,7 @@ export function gameReducer(state: GameState, action: Action): GameState {
         phase: s.selectedAnswer ? 'selected' : 'thinking',
         status: 'playing',
         questionIndex: s.currentQuestionIndex,
+        questionSet: s.questionSet ? [...s.questionSet] : [...DEFAULT_QUESTION_SET],
         usedLifelines: { ...s.usedLifelines },
         hiddenOptions: [...s.hiddenOptions],
         selected: s.selectedAnswer,
@@ -244,12 +249,31 @@ export function gameReducer(state: GameState, action: Action): GameState {
     }
 
     case 'GO_HOME': {
-      if (state.phase !== 'finished') return state;
+      if (state.phase === 'start') return state;
+      // Возврат на главную не сбрасывает игру: прогресс уже лежит в localStorage,
+      // а на стартовом экране появится «Продолжить · вопрос N · сумма».
+      const advanced = state.phase === 'revealed' && state.isCorrect === true && state.status === 'playing';
+      const inProgress =
+        state.status === 'playing' &&
+        (state.phase === 'thinking' || state.phase === 'selected' || state.phase === 'suspense' || advanced);
+      if (inProgress) {
+        return {
+          ...state,
+          phase: 'start',
+          modal: 'none',
+          reviewing: false,
+          hasSavedGame: true,
+          questionIndex: advanced ? Math.min(state.questionIndex + 1, QUESTION_COUNT - 1) : state.questionIndex,
+          lastResult: null,
+        };
+      }
+      // Игра уже завершена (финал, вскрытый неверный ответ или последний вопрос) — показываем её итог
       return {
         ...state,
         phase: 'start',
         modal: 'none',
         reviewing: false,
+        hasSavedGame: false,
         lastResult: { status: state.status as Exclude<GameStatus, 'playing'>, win: state.finalWin, questionIndex: state.questionIndex },
       };
     }
@@ -329,6 +353,7 @@ export function deriveSaved(state: GameState): SavedState | null {
     version: 1,
     status: state.status,
     currentQuestionIndex: advanced ? Math.min(state.questionIndex + 1, QUESTION_COUNT - 1) : state.questionIndex,
+    questionSet: [...state.questionSet],
     usedLifelines: state.usedLifelines,
     hiddenOptions: advanced ? [] : state.hiddenOptions,
     selectedAnswer: advanced || state.phase === 'thinking' ? null : (state.locked ?? state.selected),

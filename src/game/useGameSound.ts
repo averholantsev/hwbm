@@ -89,6 +89,13 @@ export function useGameSound(state: GameState): void {
     sound.play(state.isCorrect ? 'correct' : 'wrong', { from: 0 });
   }, [state.phase, state.isCorrect]);
 
+  // Возврат на главную (в том числе из середины игры): гасим остатки стингеров
+  useEffect(() => {
+    if (state.phase !== 'start') return;
+    sound.stop('correct', 300);
+    sound.stop('wrong', 300);
+  }, [state.phase]);
+
   // Итоговый экран
   useEffect(() => {
     if (state.phase !== 'finished') return;

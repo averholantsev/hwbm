@@ -121,12 +121,18 @@ export function StartScreen({
       )}
 
       <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
-        <button type="button" className="btn btn-gold px-9 py-3.5 text-xl" onClick={actions.startNewGame} autoFocus>
-          Начать игру
-        </button>
-        {hasSavedGame && (
-          <button type="button" className="btn btn-ghost px-7 py-3.5 text-lg" onClick={actions.continueGame}>
-            Продолжить · вопрос {savedQuestionIndex + 1} · {formatRub(prizeAt(savedQuestionIndex))}
+        {hasSavedGame ? (
+          <>
+            <button type="button" className="btn btn-gold px-9 py-3.5 text-xl" onClick={actions.continueGame} autoFocus>
+              Продолжить · вопрос {savedQuestionIndex + 1} · {formatRub(prizeAt(savedQuestionIndex))}
+            </button>
+            <button type="button" className="btn btn-ghost px-7 py-3.5 text-lg" onClick={() => actions.openModal('new-game')}>
+              Начать заново
+            </button>
+          </>
+        ) : (
+          <button type="button" className="btn btn-gold px-9 py-3.5 text-xl" onClick={actions.startNewGame} autoFocus>
+            Начать игру
           </button>
         )}
       </div>

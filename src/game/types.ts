@@ -52,6 +52,8 @@ export interface SavedState {
   version: 1;
   status: GameStatus;
   currentQuestionIndex: number;
+  /** Для каждой позиции 0–14 — номер набора вопросов (0 или 1). В старых сохранениях отсутствует → первый набор. */
+  questionSet?: number[];
   usedLifelines: UsedLifelines;
   hiddenOptions: Letter[];
   selectedAnswer: Letter | null;

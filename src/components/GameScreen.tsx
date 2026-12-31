@@ -10,7 +10,7 @@ import { ClockBadge } from './Timers';
 import { AudienceIcon, FiftyFiftyIcon, LifelineButton, MuteButton, PhoneIcon } from './ui';
 
 export function GameScreen({ state, settings, actions }: { state: GameState; settings: { muted: boolean }; actions: GameActions }) {
-  const question = questionAt(state.questionIndex);
+  const question = questionAt(state.questionSet, state.questionIndex);
   const answering = state.phase === 'thinking' || state.phase === 'selected';
   const clockOn = answering && state.clockLeft !== null;
 
@@ -63,6 +63,14 @@ export function GameScreen({ state, settings, actions }: { state: GameState; set
           <button type="button" className="btn btn-ghost px-3 py-1.5 text-sm" onClick={() => actions.openModal('new-game')}>
             Новая игра
           </button>
+          <button
+            type="button"
+            className="btn btn-ghost px-3 py-1.5 text-sm"
+            onClick={actions.goHome}
+            title="Вернуться на главную — прогресс сохранится"
+          >
+            На главную
+          </button>
           <MuteButton muted={settings.muted} onClick={actions.toggleMute} />
         </div>
       </header>
@@ -70,7 +78,7 @@ export function GameScreen({ state, settings, actions }: { state: GameState; set
       <div className="flex min-h-0 flex-1 gap-6">
         <main className="flex min-w-0 flex-1 flex-col justify-center gap-3 sm:gap-4">
           <PrizeStrip current={state.questionIndex} />
-          <QuestionPlaque number={question.id} prize={prizeAt(state.questionIndex)} text={question.text} />
+          <QuestionPlaque number={state.questionIndex + 1} prize={prizeAt(state.questionIndex)} text={question.text} />
           <AnswerGrid state={state} onSelect={actions.selectAnswer} />
           <HostPanel state={state} actions={actions} />
         </main>

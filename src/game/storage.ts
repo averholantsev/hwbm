@@ -1,5 +1,6 @@
 import type { AudiencePoll, GameStatus, Letter, PhoneResult, SavedState, Settings, UsedLifelines } from './types';
 import { QUESTION_COUNT } from './prizes';
+import { isQuestionSet } from './questions';
 
 export const STORAGE_KEY = 'wwbm_new_year_state';
 export const SETTINGS_KEY = 'wwbm_new_year_settings';
@@ -89,6 +90,8 @@ export function loadState(): SavedState | null {
     version: 1,
     status: data.status as GameStatus,
     currentQuestionIndex: data.currentQuestionIndex,
+    // Старые сохранения (до второго набора вопросов) поля не имеют — тогда продолжаем первый набор
+    questionSet: isQuestionSet(data.questionSet) ? data.questionSet : undefined,
     usedLifelines,
     hiddenOptions,
     selectedAnswer: isLetter(data.selectedAnswer) ? data.selectedAnswer : null,

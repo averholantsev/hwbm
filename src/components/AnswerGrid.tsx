@@ -6,7 +6,7 @@ import type { AnswerVisualState } from './Plaques';
 
 function visualFor(letter: Letter, state: GameState): AnswerVisualState {
   if (state.hiddenOptions.includes(letter)) return 'hidden';
-  const question = questionAt(state.questionIndex);
+  const question = questionAt(state.questionSet, state.questionIndex);
   if (state.phase === 'revealed') {
     if (letter === question.correct) return 'correct';
     if (letter === state.locked) return 'wrong';
@@ -21,7 +21,7 @@ function visualFor(letter: Letter, state: GameState): AnswerVisualState {
 
 /** Четыре варианта A/B/C/D в два столбца, как в референсе: A и B сверху, C и D снизу. */
 export function AnswerGrid({ state, onSelect }: { state: GameState; onSelect: (letter: Letter) => void }) {
-  const question = questionAt(state.questionIndex);
+  const question = questionAt(state.questionSet, state.questionIndex);
   const interactive = state.phase === 'thinking' || state.phase === 'selected';
   const rows = [
     [0, 1],

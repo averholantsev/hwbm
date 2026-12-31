@@ -30,7 +30,7 @@ function introLine(state: GameState): string {
 
 /** Нижняя панель: реплики ведущего и действия игрока в зависимости от фазы. */
 export function HostPanel({ state, actions }: { state: GameState; actions: GameActions }) {
-  const question = questionAt(state.questionIndex);
+  const question = questionAt(state.questionSet, state.questionIndex);
   const prize = prizeAt(state.questionIndex);
   const walkAmount = winningsBefore(state.questionIndex);
   const walkLabel = `Забрать деньги · ${formatRub(walkAmount)}`;

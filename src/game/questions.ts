@@ -1,10 +1,14 @@
 import type { Question } from './types';
+import { QUESTION_COUNT } from './prizes';
 
 /**
- * 15 вопросов новогодней тематики — от простых к сложным.
- * Порядок вариантов и правильные ответы — строго по ТЗ.
+ * Два набора по 15 вопросов новогодней тематики — от простых к сложным.
+ * Для каждой новой игры на каждую позицию случайно выбирается вопрос из первого или второго набора
+ * (см. drawQuestionSet), поэтому партии не повторяются.
  */
-export const QUESTIONS: readonly Question[] = [
+
+/** Набор 1 (исходный). Порядок вариантов и правильные ответы — строго по ТЗ. */
+export const QUESTION_SET_1: readonly Question[] = [
   {
     id: 1,
     difficulty: 'easy',
@@ -202,6 +206,240 @@ export const QUESTIONS: readonly Question[] = [
   },
 ] as const;
 
-export function questionAt(index: number): Question {
-  return QUESTIONS[index] ?? QUESTIONS[0]!;
+/** Набор 2. Правильные ответы определены по формулировкам вопросов и проверены по источникам. */
+export const QUESTION_SET_2: readonly Question[] = [
+  {
+    id: 1,
+    difficulty: 'easy',
+    text: 'На какой башне Московского Кремля находятся знаменитые куранты, под бой которых загадывают желания?',
+    options: [
+      { letter: 'A', text: 'Спасская' },
+      { letter: 'B', text: 'Троицкая' },
+      { letter: 'C', text: 'Боровицкая' },
+      { letter: 'D', text: 'Никольская' },
+    ],
+    correct: 'A',
+    comment: 'Куранты на Спасской башне — их бой слушает вся страна в новогоднюю ночь.',
+  },
+  {
+    id: 2,
+    difficulty: 'easy',
+    text: 'Какое традиционное новогоднее блюдо готовят слоями из отварных овощей, яиц и филе рыбы?',
+    options: [
+      { letter: 'A', text: 'Винегрет' },
+      { letter: 'B', text: 'Мимоза' },
+      { letter: 'C', text: 'Селёдка под шубой' },
+      { letter: 'D', text: 'Столичный' },
+    ],
+    correct: 'C',
+    comment: 'Селёдка под шубой: слои отварных овощей, яиц и филе сельди под майонезом.',
+  },
+  {
+    id: 3,
+    difficulty: 'easy',
+    text: 'Какие цветы принесла падчерица из зимнего леса в сказке «Двенадцать месяцев»?',
+    options: [
+      { letter: 'A', text: 'Ландыши' },
+      { letter: 'B', text: 'Ромашки' },
+      { letter: 'C', text: 'Подснежники' },
+      { letter: 'D', text: 'Фиалки' },
+    ],
+    correct: 'C',
+    comment: 'Подснежники — за ними в январе и отправила падчерицу мачеха.',
+  },
+  {
+    id: 4,
+    difficulty: 'easy',
+    text: 'Как звали главного отрицательного персонажа в сказке «Морозко», который причитал «Тепло ли тебе, девица?» наоборот?',
+    options: [
+      { letter: 'A', text: 'Настенька' },
+      { letter: 'B', text: 'Марфушенька-душенька' },
+      { letter: 'C', text: 'Баба-яга' },
+      { letter: 'D', text: 'Василиса' },
+    ],
+    correct: 'B',
+    comment: 'Марфушенька-душенька — избалованная сестра Настеньки. Морозко проучил её за грубость и лень.',
+  },
+  {
+    id: 5,
+    difficulty: 'easy',
+    text: 'Какую фразу произнёс Ипполит, попробовав праздничное угощение Нади в «Иронии судьбы»?',
+    options: [
+      { letter: 'A', text: '«Какая прелесть этот ваш холодец!»' },
+      { letter: 'B', text: '«Какая гадость эта ваша заливная рыба!»' },
+      { letter: 'C', text: '«Слишком много майонеза в оливье!»' },
+      { letter: 'D', text: '«Где же шампанское?»' },
+    ],
+    correct: 'B',
+    comment: '«Какая гадость эта ваша заливная рыба!» — фраза, которую знает вся страна.',
+  },
+  {
+    id: 6,
+    difficulty: 'medium',
+    text: 'В каком городе по сюжету сказки Снегурочка живёт в своём тереме (и там же находится её официальная российская резиденция)?',
+    options: [
+      { letter: 'A', text: 'Вологда' },
+      { letter: 'B', text: 'Ярославль' },
+      { letter: 'C', text: 'Кострома' },
+      { letter: 'D', text: 'Тверь' },
+    ],
+    correct: 'C',
+    comment: 'Терем Снегурочки и её резиденция находятся в Костроме.',
+  },
+  {
+    id: 7,
+    difficulty: 'medium',
+    text: 'Какой предмет держал в руках Дед Мороз в советском мультфильме «Дед Мороз и лето», когда впервые увидел зелёный луг?',
+    options: [
+      { letter: 'A', text: 'Лыжи' },
+      { letter: 'B', text: 'Варежки' },
+      { letter: 'C', text: 'Сачок для бабочек' },
+      { letter: 'D', text: 'Зонтик от солнца' },
+    ],
+    correct: 'C',
+    comment: 'Дед Мороз отправился в город посмотреть на лето — и на зелёном лугу взялся ловить бабочек сачком.',
+  },
+  {
+    id: 8,
+    difficulty: 'medium',
+    text: 'Что в фильме «Чародеи» нужно было сделать Ивану Пухову, чтобы расколдовать Алёну?',
+    options: [
+      { letter: 'A', text: 'Поцеловать её до полуночи' },
+      { letter: 'B', text: 'Надеть ей волшебное кольцо' },
+      { letter: 'C', text: 'Разбить ледяное зеркало' },
+      { letter: 'D', text: 'Спеть песню у ёлки' },
+    ],
+    correct: 'A',
+    comment: 'Заклятие снималось, если до Нового года Алёна добровольно поцелует того, кого по-настоящему любит.',
+  },
+  {
+    id: 9,
+    difficulty: 'medium',
+    text: 'В каком году на экраны вышел фильм Эльдара Рязанова «Ирония судьбы, или С лёгким паром!»?',
+    options: [
+      { letter: 'A', text: '1970' },
+      { letter: 'B', text: '1975' },
+      { letter: 'C', text: '1980' },
+      { letter: 'D', text: '1982' },
+    ],
+    correct: 'B',
+    comment: '«Ирония судьбы» вышла в 1975 году и с тех пор — обязательный пункт новогодней программы.',
+  },
+  {
+    id: 10,
+    difficulty: 'medium',
+    text: 'Какой актёр озвучил ворчливого мужичка, который пошёл в лес за ёлкой, в пластилиновом мультфильме «Падал прошлогодний снег»?',
+    options: [
+      { letter: 'A', text: 'Евгений Леонов' },
+      { letter: 'B', text: 'Георгий Вицин' },
+      { letter: 'C', text: 'Станислав Садальский' },
+      { letter: 'D', text: 'Олег Табаков' },
+    ],
+    correct: 'C',
+    comment: '«Пластилинового» мужичка озвучил Станислав Садальский.',
+  },
+  {
+    id: 11,
+    difficulty: 'hard',
+    text: 'Какое главное условие успеха было в знаменитой формуле прохождения сквозь стены из фильма «Чародеи»?',
+    options: [
+      { letter: 'A', text: 'Видеть цель, верить в себя и не замечать препятствий' },
+      { letter: 'B', text: 'Закрыть глаза, задержать дыхание и сделать шаг' },
+      { letter: 'C', text: 'Прочитать заклинание и щёлкнуть пальцами' },
+      { letter: 'D', text: 'Взять с собой волшебную палочку' },
+    ],
+    correct: 'A',
+    comment: '«Видеть цель, верить в себя и не замечать препятствий!» — формула из «Чародеев».',
+  },
+  {
+    id: 12,
+    difficulty: 'hard',
+    text: 'Кто из советских композиторов написал музыку к песне «В лесу родилась ёлочка»?',
+    options: [
+      { letter: 'A', text: 'Александра Пахмутова' },
+      { letter: 'B', text: 'Леонид Бекман' },
+      { letter: 'C', text: 'Евгений Крылатов' },
+      { letter: 'D', text: 'Геннадий Гладков' },
+    ],
+    correct: 'B',
+    comment: 'Музыку написал Леонид Бекман, а слова — Раиса Кудашева.',
+  },
+  {
+    id: 13,
+    difficulty: 'hard',
+    text: 'В какой стране находится резиденция Йоулупукки — финского коллеги Деда Мороза (в Лапландии)?',
+    options: [
+      { letter: 'A', text: 'Норвегия' },
+      { letter: 'B', text: 'Швеция' },
+      { letter: 'C', text: 'Финляндия' },
+      { letter: 'D', text: 'Исландия' },
+    ],
+    correct: 'C',
+    comment: 'Йоулупукки — финский Дед Мороз, его резиденция в Лапландии, в Финляндии.',
+  },
+  {
+    id: 14,
+    difficulty: 'hard',
+    text: 'Кто сыграл роль товарища Огурцова, директора Дома культуры в фильме «Карнавальная ночь»?',
+    options: [
+      { letter: 'A', text: 'Юрий Никулин' },
+      { letter: 'B', text: 'Игорь Ильинский' },
+      { letter: 'C', text: 'Сергей Филиппов' },
+      { letter: 'D', text: 'Анатолий Папанов' },
+    ],
+    correct: 'B',
+    comment: 'Товарища Огурцова блестяще сыграл Игорь Ильинский.',
+  },
+  {
+    id: 15,
+    difficulty: 'hard',
+    text: 'В каком году и где в России впервые была установлена публичная рождественская ёлка (в здании Екатерининского вокзала)?',
+    options: [
+      { letter: 'A', text: '1812, Москва' },
+      { letter: 'B', text: '1852, Санкт-Петербург' },
+      { letter: 'C', text: '1899, Нижний Новгород' },
+      { letter: 'D', text: '1914, Киев' },
+    ],
+    correct: 'B',
+    comment: 'В 1852 году в Санкт-Петербурге, в здании Екатерининского вокзала, — так началась традиция публичных ёлок.',
+  },
+] as const;
+
+/** Все наборы вопросов. Индекс набора — то, что хранится в выборе вопросов для позиции. */
+export const QUESTION_SETS: readonly (readonly Question[])[] = [QUESTION_SET_1, QUESTION_SET_2];
+
+export const QUESTION_SET_COUNT = QUESTION_SETS.length;
+
+/** Набор по умолчанию: на всех позициях — первый набор (для сохранений, созданных до появления второго набора). */
+export const DEFAULT_QUESTION_SET: readonly number[] = Array.from({ length: QUESTION_COUNT }, () => 0);
+
+/**
+ * Случайный набор для новой игры: на каждую из 15 позиций бросаем монетку —
+ * вопрос из первого набора или из второго. Если один из наборов набрал меньше
+ * 5 вопросов, пересдаём: так каждая партия получается по-настоящему смешанной.
+ */
+export function drawQuestionSet(): number[] {
+  const MIN_PER_SET = 5;
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const choice = Array.from({ length: QUESTION_COUNT }, () => Math.floor(Math.random() * QUESTION_SET_COUNT));
+    const fromFirst = choice.filter((n) => n === 0).length;
+    if (fromFirst >= MIN_PER_SET && QUESTION_COUNT - fromFirst >= MIN_PER_SET) return choice;
+  }
+  // Практически недостижимо: возвращаем простое чередование наборов
+  return Array.from({ length: QUESTION_COUNT }, (_, i) => i % QUESTION_SET_COUNT);
+}
+
+/** Проверка выбора вопросов из localStorage: ровно 15 номеров существующих наборов. */
+export function isQuestionSet(value: unknown): value is number[] {
+  return (
+    Array.isArray(value) &&
+    value.length === QUESTION_COUNT &&
+    value.every((n) => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < QUESTION_SET_COUNT)
+  );
+}
+
+/** Вопрос на позиции index из выбранного набора (choice[i] — индекс набора для позиции i). */
+export function questionAt(set: readonly number[], index: number): Question {
+  const bank = QUESTION_SETS[set[index] ?? 0] ?? QUESTION_SETS[0]!;
+  return bank[index] ?? QUESTION_SETS[0]![index]!;
 }

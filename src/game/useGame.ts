@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { Letter, Settings } from './types';
 import { createInitialState, deriveSaved, gameReducer } from './reducer';
 import type { GameState, ModalKind } from './reducer';
-import { questionAt } from './questions';
+import { drawQuestionSet, questionAt } from './questions';
 import { clockSecondsFor } from './prizes';
 import { simulateAudience } from './audience';
 import { simulatePhoneCall } from './phoneFriend';
@@ -65,7 +65,8 @@ export function useGame() {
       startNewGame(): void {
         sound.click();
         sound.play('roundStart', { from: 0 });
-        dispatch({ type: 'START_NEW_GAME' });
+        // Каждая новая игра получает свежий случайный микс из двух наборов вопросов
+        dispatch({ type: 'START_NEW_GAME', questionSet: drawQuestionSet() });
       },
       continueGame(): void {
         const saved = loadState();
@@ -102,7 +103,7 @@ export function useGame() {
       useFiftyFifty(): void {
         const s = stateRef.current;
         if (!isAnswering(s.phase) || s.usedLifelines.fiftyFifty) return;
-        const question = questionAt(s.questionIndex);
+        const question = questionAt(s.questionSet, s.questionIndex);
         const wrong = shuffle(
           question.options.filter((o) => o.letter !== question.correct).map((o) => o.letter),
         );
@@ -121,7 +122,7 @@ export function useGame() {
         const s = stateRef.current;
         if (!isAnswering(s.phase) || s.usedLifelines.audience) return;
         sound.click();
-        dispatch({ type: 'USE_AUDIENCE', poll: simulateAudience(questionAt(s.questionIndex), s.hiddenOptions) });
+        dispatch({ type: 'USE_AUDIENCE', poll: simulateAudience(questionAt(s.questionSet, s.questionIndex), s.hiddenOptions) });
       },
       openPhonePick(): void {
         sound.click();
@@ -131,7 +132,10 @@ export function useGame() {
         const s = stateRef.current;
         if (!isAnswering(s.phase) || s.usedLifelines.phone) return;
         sound.click();
-        dispatch({ type: 'MAKE_PHONE_CALL', result: simulatePhoneCall(questionAt(s.questionIndex), s.hiddenOptions, friend) });
+        dispatch({
+          type: 'MAKE_PHONE_CALL',
+          result: simulatePhoneCall(questionAt(s.questionSet, s.questionIndex), s.hiddenOptions, friend),
+        });
       },
       reviewPhone(): void {
         if (!stateRef.current.phoneResult) return;

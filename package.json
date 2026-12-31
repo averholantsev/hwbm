@@ -3,6 +3,11 @@
   "private": true,
   "version": "1.0.0",
   "description": "«Кто хочет стать миллионером?» — Новогодний выпуск. Фановая игра для новогодней тусовки.",
+  "homepage": "https://averholantsev.github.io/hwbm/",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:averholantsev/hwbm.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

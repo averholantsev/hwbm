@@ -305,6 +305,11 @@ button:disabled {
 .answer {
   --tip: 22px;
   --hex-bg: linear-gradient(180deg, #2d55e8 0%, #10236b 100%);
+  display: flex;
+  align-items: center;
+  /* Высота по содержимому (min-height задаёт обёртка): длинный ответ в две строки не прилипает к краям */
+  height: auto;
+  align-self: stretch;
   text-align: left;
 }
 

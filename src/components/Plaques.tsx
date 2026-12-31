@@ -3,26 +3,28 @@ import { cn } from '../utils/cn';
 import type { Letter } from '../game/types';
 import { formatRub, isMilestone } from '../game/prizes';
 
-/** Шестиугольная плашка вопроса с тонкой светлой обводкой и «хвостами» к краям экрана. */
+/**
+ * Шестиугольная плашка вопроса с тонкой светлой обводкой и «хвостами» к краям экрана.
+ * Вертикальные отступы задаём на внутреннем контейнере: у `.hex` стоит padding: 0,
+ * и утилиты py-* на самой плашке не срабатывают.
+ */
 export function QuestionPlaque({
   number,
   prize,
   text,
-  compact = false,
 }: {
   number: number;
   prize: number;
   text: string;
-  compact?: boolean;
 }) {
   return (
     <div
       className="hex-wrap hex-wrap--tail-left hex-wrap--tail-right"
       style={{ '--tail': 'clamp(20px, 14vw, 220px)' } as CSSProperties}
     >
-      <div className={cn('hex hex--both question-plaque', compact ? 'py-3' : 'py-4 lg:py-5')}>
+      <div className="hex hex--both question-plaque">
         <span className="hex__fill" aria-hidden />
-        <div className="relative z-10 px-10 lg:px-14 text-center">
+        <div className="relative z-10 px-10 lg:px-14 py-3 lg:py-4 text-center">
           <div className="text-[11px] lg:text-xs tracking-[0.28em] uppercase text-gold-300 font-medium">
             Вопрос {number} · {formatRub(prize)}
             {isMilestone(number - 1) && <span className="ml-2 text-ice-100">· несгораемая сумма</span>}
@@ -51,7 +53,7 @@ export function AnswerButton({ letter, text, side, visual, poll, disabled, onCli
   const interactive = !disabled && !hidden;
   return (
     <div
-      className={cn('hex-wrap h-14 sm:h-16 lg:h-[72px]', side === 'left' ? 'hex-wrap--tail-left' : 'hex-wrap--tail-right')}
+      className={cn('hex-wrap flex min-h-14 sm:min-h-16 lg:min-h-[72px]', side === 'left' ? 'hex-wrap--tail-left' : 'hex-wrap--tail-right')}
       style={{ '--tail': 'clamp(12px, 6vw, 110px)' } as CSSProperties}
     >
       <button
@@ -63,7 +65,7 @@ export function AnswerButton({ letter, text, side, visual, poll, disabled, onCli
         onClick={() => onClick(letter)}
       >
         <span className="hex__fill" aria-hidden />
-        <span className="relative z-10 flex h-full w-full items-center gap-2.5 px-6 lg:px-9">
+        <span className="relative z-10 flex w-full items-center gap-2.5 px-6 lg:px-9 py-3">
           {hidden ? (
             <span className="text-lg font-bold text-ice-300/60">—</span>
           ) : (

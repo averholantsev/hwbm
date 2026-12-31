@@ -86,9 +86,9 @@ export function ResultScreen({ state, muted, actions }: { state: GameState; mute
           <p className="mt-3 text-base text-ice-200 sm:text-lg">{outcome.subtitle}</p>
 
           <div className="hex-wrap mx-auto mt-6 max-w-md" style={{ '--tail': '0px' } as CSSProperties}>
-            <div className="hex hex--both question-plaque py-4">
+            <div className="hex hex--both question-plaque">
               <span className="hex__fill" aria-hidden />
-              <div className="relative z-10 px-12">
+              <div className="relative z-10 px-12 py-4">
                 <div className="text-[11px] uppercase tracking-[0.3em] text-gold-300 sm:text-xs">Ваш выигрыш</div>
                 <div className="mt-1 text-3xl font-bold text-ice-100 tabular-nums sm:text-5xl">{formatRub(state.finalWin)}</div>
                 {state.status === 'won' && state.finalWin === TOP_PRIZE && (

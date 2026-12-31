@@ -15,21 +15,22 @@ export function GameScreen({ state, settings, actions }: { state: GameState; set
   const clockOn = answering && state.clockLeft !== null;
 
   return (
-    <div className="flex flex-1 flex-col gap-3 px-3 pb-4 pt-3 sm:px-6 lg:px-8 lg:pb-6">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 flex-none items-center justify-center rounded-full border border-ice-200/60 bg-royal-800 text-xl font-bold text-gold-300">
+    <div className="flex flex-1 flex-col gap-3 px-3 pb-4 pt-2 sm:px-6 sm:pt-3 lg:px-8 lg:pb-6">
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 sm:gap-y-2">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <div className="hidden h-10 w-10 flex-none items-center justify-center rounded-full border border-ice-200/60 bg-royal-800 text-xl font-bold text-gold-300 sm:flex">
             ?
           </div>
           <div className="min-w-0 leading-tight">
-            <div className="truncate text-sm font-semibold uppercase tracking-[0.12em] text-ice-100 sm:text-base">
+            <div className="truncate text-sm font-semibold uppercase tracking-[0.08em] text-ice-100 sm:text-base sm:tracking-[0.12em] lg:tracking-[0.08em]">
               Кто хочет стать миллионером?
             </div>
-            <div className="text-[11px] uppercase tracking-[0.25em] text-gold-300 sm:text-xs">Новогодний выпуск</div>
+            <div className="hidden text-[11px] uppercase tracking-[0.25em] text-gold-300 sm:block sm:text-xs">Новогодний выпуск</div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        {/* flex-wrap: на узких экранах таймер переносится под подсказки, а не уезжает за край */}
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">
           <LifelineButton
             label="50:50"
             short="50:50"
@@ -60,12 +61,12 @@ export function GameScreen({ state, settings, actions }: { state: GameState; set
         </div>
 
         <div className="flex items-center gap-2">
-          <button type="button" className="btn btn-ghost px-3 py-1.5 text-sm" onClick={() => actions.openModal('new-game')}>
+          <button type="button" className="btn btn-ghost px-2.5 py-1.5 text-sm sm:px-3" onClick={() => actions.openModal('new-game')}>
             Новая игра
           </button>
           <button
             type="button"
-            className="btn btn-ghost px-3 py-1.5 text-sm"
+            className="btn btn-ghost px-2.5 py-1.5 text-sm sm:px-3"
             onClick={actions.goHome}
             title="Вернуться на главную — прогресс сохранится"
           >
@@ -76,7 +77,7 @@ export function GameScreen({ state, settings, actions }: { state: GameState; set
       </header>
 
       <div className="flex min-h-0 flex-1 gap-6">
-        <main className="flex min-w-0 flex-1 flex-col justify-center gap-3 sm:gap-4">
+        <main className="flex min-w-0 flex-1 flex-col justify-center gap-2 sm:gap-4">
           <PrizeStrip current={state.questionIndex} />
           <QuestionPlaque number={state.questionIndex + 1} prize={prizeAt(state.questionIndex)} text={question.text} />
           <AnswerGrid state={state} onSelect={actions.selectAnswer} />

@@ -53,7 +53,7 @@ export function AnswerButton({ letter, text, side, visual, poll, disabled, onCli
   const interactive = !disabled && !hidden;
   return (
     <div
-      className={cn('hex-wrap flex min-h-14 sm:min-h-16 lg:min-h-[72px]', side === 'left' ? 'hex-wrap--tail-left' : 'hex-wrap--tail-right')}
+      className={cn('hex-wrap flex min-h-12 sm:min-h-16 lg:min-h-[72px]', side === 'left' ? 'hex-wrap--tail-left' : 'hex-wrap--tail-right')}
       style={{ '--tail': 'clamp(12px, 6vw, 110px)' } as CSSProperties}
     >
       <button

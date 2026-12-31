@@ -50,7 +50,7 @@ export function ClockBadge({ left, total }: { left: number; total: number | null
   return (
     <div
       className={cn(
-        'relative flex h-12 w-12 items-center justify-center rounded-full border bg-night-900/70',
+        'relative flex h-10 w-10 items-center justify-center rounded-full border bg-night-900/70 sm:h-12 sm:w-12',
         urgent ? 'border-lose-400 text-lose-300' : 'border-ice-200/50 text-ice-100',
       )}
       role="timer"

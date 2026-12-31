@@ -174,5 +174,8 @@ export function simulatePhoneCall(question: Question, hidden: readonly Letter[],
 
 function fillTemplate(template: string, question: Question, letter: Letter): string {
   const option = question.options.find((o) => o.letter === letter);
-  return template.replace('{letter}', letter).replace('{text}', `«${option?.text ?? ''}»`);
+  const text = option?.text ?? '';
+  // Названия вроде «Чародеи» уже в кавычках-ёлочках — второй раз не оборачиваем
+  const quoted = text.startsWith('«') ? text : `«${text}»`;
+  return template.replace('{letter}', letter).replace('{text}', quoted);
 }

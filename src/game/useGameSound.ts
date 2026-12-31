@@ -6,7 +6,8 @@ const isAnswering = (phase: GameState['phase']): boolean => phase === 'thinking'
 
 /**
  * Хореография звука: какой трек в какой момент звучит.
- * Все решения привязаны к фазе игры, модалкам и таймерам, а не к обработчикам кликов.
+ * Все решения привязаны к фазе игры, модалкам, таймерам и номеру запуска (gameId),
+ * а не к обработчикам кликов.
  */
 export function useGameSound(state: GameState): void {
   const answering = isAnswering(state.phase);
@@ -23,6 +24,23 @@ export function useGameSound(state: GameState): void {
     };
   }, []);
 
+  // Старт новой игры или продолжение сохранённой (gameId вырос): сначала гасим всё,
+  // что могло остаться от прошлой партии — финальную музыку, лупы, интригу, подсказку, —
+  // и только потом включаем интро нового раунда. Эффект объявлен ДО фоновой музыки:
+  // она должна увидеть уже запущенный roundStart и повесить на него цепочку к firstQuestion.
+  useEffect(() => {
+    if (state.gameId === 0) return;
+    sound.stop('roundLoop', 0);
+    sound.stop('firstQuestion', 0);
+    sound.stop('roundStart', 0);
+    sound.stop('timeRunningOut', 0);
+    sound.stop('lifeline', 0);
+    if (state.startKind === 'new' && state.questionIndex === 0) {
+      sound.play('roundStart', { from: 0 });
+    }
+    // Зависимость только от gameId: сброс нужен один раз на запуск игры, а не на каждый вопрос
+  }, [state.gameId]);
+
   // Фоновая музыка, пока игрок размышляет.
   // На первом вопросе сначала доигрывает интро «Старт игрового раунда», затем включается подложка.
   useEffect(() => {
@@ -36,7 +54,7 @@ export function useGameSound(state: GameState): void {
     } else if (!sound.isPlaying('roundLoop')) {
       sound.play('roundLoop', { fadeMs: 600 });
     }
-  }, [answering, state.questionIndex]);
+  }, [answering, state.questionIndex, state.gameId]);
 
   // Уходим с фазы размышления (интрига / вскрытие / финал) — глушим фон.
   // Cleanup регистрируется пока игрок размышляет и срабатывает в момент выхода из этой фазы.
@@ -110,6 +128,10 @@ export function useGameSound(state: GameState): void {
       sound.chime();
       sound.play('roundLoop', { from: 0, fadeMs: 1200, volume: 0.3 });
     }
-    return () => sound.stopAll(400);
+    // Гасим только музыку экрана итогов: полный stopAll обрезал бы интро, запущенное кнопкой «Сыграть ещё раз»
+    return () => {
+      sound.stop('roundStart', 400);
+      sound.stop('roundLoop', 400);
+    };
   }, [state.phase, state.status]);
 }

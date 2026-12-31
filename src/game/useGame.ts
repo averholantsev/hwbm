@@ -45,12 +45,13 @@ export function useGame() {
     return () => window.clearTimeout(id);
   }, [state.phase, state.suspenseLeft]);
 
-  // Таймер на размышление: заводим заново на каждый вопрос
+  // Таймер на размышление: заводим заново на каждый вопрос и на каждый старт/продолжение игры
+  // (gameId меняется при «Начать игру» и «Продолжить» — иначе после рестарта с 1-го вопроса часы оставались пустыми)
   const onStart = state.phase === 'start';
   useEffect(() => {
     if (onStart) return;
     dispatch({ type: 'SET_CLOCK', seconds: clockSecondsFor(state.questionIndex, settings.clockMode) });
-  }, [onStart, state.questionIndex, settings.clockMode]);
+  }, [onStart, state.questionIndex, state.gameId, settings.clockMode]);
 
   // Пока открытo любое модальное окно (подсказка, подтверждение) — таймер стоит
   useEffect(() => {
@@ -64,7 +65,8 @@ export function useGame() {
     () => ({
       startNewGame(): void {
         sound.click();
-        sound.play('roundStart', { from: 0 });
+        // Интро «Старт игрового раунда» включает useGameSound после сброса прошлой музыки —
+        // так новый запуск не накладывается на старый луп и не обрезается cleanup'ом экрана итогов
         // Каждая новая игра получает свежий случайный микс из двух наборов вопросов
         dispatch({ type: 'START_NEW_GAME', questionSet: drawQuestionSet() });
       },

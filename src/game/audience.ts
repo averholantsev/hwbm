@@ -41,6 +41,24 @@ export function simulateAudience(question: Question, hidden: readonly Letter[]):
   return roundToHundred(raw, visible, question.correct);
 }
 
+/**
+ * После «50:50», когда часть вариантов убрана, голоса скрытых вариантов пропорционально
+ * перераспределяются между оставшимися — проценты на экране снова сходятся к 100.
+ */
+export function renormalizePoll(poll: AudiencePoll, hidden: readonly Letter[]): AudiencePoll {
+  const visible = (Object.keys(poll) as Letter[]).filter((l) => poll[l] !== undefined && !hidden.includes(l));
+  const total = visible.reduce((sum, l) => sum + (poll[l] ?? 0), 0);
+  if (visible.length === 0 || total <= 0) return poll;
+
+  const raw = {} as Record<Letter, number>;
+  let leader = visible[0] as Letter;
+  for (const l of visible) {
+    raw[l] = ((poll[l] ?? 0) / total) * 100;
+    if (raw[l] > raw[leader]) leader = l;
+  }
+  return roundToHundred(raw, visible, leader);
+}
+
 /** Округляем до целых процентов с суммой 100 и гарантией, что лидер остаётся строго первым. */
 function roundToHundred(raw: Record<Letter, number>, letters: Letter[], leader: Letter): AudiencePoll {
   const result = {} as Record<Letter, number>;

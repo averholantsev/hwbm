@@ -95,7 +95,7 @@ export function LifelineButton({ label, short, icon, used, disabled, onClick, re
       aria-label={label}
     >
       <span className="lifeline__fill" aria-hidden />
-      <span className="relative z-10 flex items-center gap-2 px-6 lg:px-7">
+      <span className="relative z-10 flex items-center gap-2 px-3.5 sm:px-5 xl:px-7">
         <span className="h-5 w-5">{icon}</span>
         <span className="hidden sm:inline">{label}</span>
         <span className="sm:hidden">{short}</span>
@@ -120,7 +120,7 @@ export function MuteButton({ muted, onClick, className }: { muted: boolean; onCl
       title={muted ? 'Включить звук (M)' : 'Выключить звук (M)'}
     >
       {muted ? <SoundOffIcon className="h-5 w-5" /> : <SoundOnIcon className="h-5 w-5" />}
-      <span className="hidden md:inline text-sm">{muted ? 'Звук выкл' : 'Звук'}</span>
+      <span className="hidden min-[1400px]:inline text-sm">{muted ? 'Звук выкл' : 'Звук'}</span>
     </button>
   );
 }

@@ -1,5 +1,6 @@
 import type { AudiencePoll, GameStatus, Letter, PhoneResult, SavedState, UsedLifelines } from './types';
 import { DEFAULT_QUESTION_SET, questionAt } from './questions';
+import { renormalizePoll } from './audience';
 import {
   guaranteedAt,
   prizeAt,
@@ -25,6 +26,8 @@ export interface LastResult {
   status: Exclude<GameStatus, 'playing'>;
   win: number;
   questionIndex: number;
+  /** Игра закончилась по истечении таймера на размышление */
+  timedOut?: boolean;
 }
 
 export interface GameState {
@@ -34,6 +37,10 @@ export interface GameState {
   questionIndex: number;
   /** Номера наборов вопросов по позициям 0–14: какой вопрос (из первого или второго набора) задаётся на каждой позиции */
   questionSet: number[];
+  /** Счётчик запусков игры: растёт при «Начать игру» и «Продолжить» — по нему перезапускаются часы и музыка */
+  gameId: number;
+  /** Как стартовала текущая игра: новая или продолжение сохранённой */
+  startKind: 'new' | 'continue' | null;
   usedLifelines: UsedLifelines;
   /** Варианты, убранные «50:50» на текущем вопросе */
   hiddenOptions: Letter[];
@@ -90,6 +97,8 @@ function startScreenState(saved: SavedState | null): GameState {
     status: 'playing',
     questionIndex: 0,
     questionSet: [...DEFAULT_QUESTION_SET],
+    gameId: 0,
+    startKind: null,
     usedLifelines: UNUSED_LIFELINES,
     hiddenOptions: [],
     selected: null,
@@ -111,7 +120,7 @@ function startScreenState(saved: SavedState | null): GameState {
   if (saved.status === 'playing') return { ...base, hasSavedGame: true, questionIndex: saved.currentQuestionIndex };
   return {
     ...base,
-    lastResult: { status: saved.status, win: saved.finalWin, questionIndex: saved.currentQuestionIndex },
+    lastResult: { status: saved.status, win: saved.finalWin, questionIndex: saved.currentQuestionIndex, timedOut: false },
   };
 }
 
@@ -159,6 +168,8 @@ export function gameReducer(state: GameState, action: Action): GameState {
         status: 'playing',
         questionIndex: 0,
         questionSet: [...action.questionSet],
+        gameId: state.gameId + 1,
+        startKind: 'new',
         usedLifelines: UNUSED_LIFELINES,
         hiddenOptions: [],
         selected: null,
@@ -185,6 +196,8 @@ export function gameReducer(state: GameState, action: Action): GameState {
         status: 'playing',
         questionIndex: s.currentQuestionIndex,
         questionSet: s.questionSet ? [...s.questionSet] : [...DEFAULT_QUESTION_SET],
+        gameId: state.gameId + 1,
+        startKind: 'continue',
         usedLifelines: { ...s.usedLifelines },
         hiddenOptions: [...s.hiddenOptions],
         selected: s.selectedAnswer,
@@ -274,17 +287,27 @@ export function gameReducer(state: GameState, action: Action): GameState {
         modal: 'none',
         reviewing: false,
         hasSavedGame: false,
-        lastResult: { status: state.status as Exclude<GameStatus, 'playing'>, win: state.finalWin, questionIndex: state.questionIndex },
+        lastResult: {
+          status: state.status as Exclude<GameStatus, 'playing'>,
+          win: state.finalWin,
+          questionIndex: state.questionIndex,
+          timedOut: state.timedOut,
+        },
       };
     }
 
     case 'USE_FIFTY_FIFTY': {
       if (!isAnswering(state.phase) || state.usedLifelines.fiftyFifty) return state;
       const selectionRemoved = state.selected !== null && action.hidden.includes(state.selected);
+      // Если зал уже голосовал, голоса убранных вариантов перераспределяем между оставшимися — сумма снова 100%
+      const audienceResult = state.audienceResult
+        ? renormalizePoll(state.audienceResult, action.hidden)
+        : state.audienceResult;
       return {
         ...state,
         usedLifelines: { ...state.usedLifelines, fiftyFifty: true },
         hiddenOptions: action.hidden,
+        audienceResult,
         ...(selectionRemoved ? { selected: null, phase: 'thinking' as const } : {}),
       };
     }

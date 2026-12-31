@@ -71,7 +71,15 @@ function lastResultLine(result: LastResult): string {
   if (result.status === 'lost') {
     return result.win > 0 ? `В прошлой игре вы выиграли ${formatRub(result.win)}.` : 'В прошлый раз, увы, не повезло — попробуйте ещё!';
   }
-  return `В прошлой игре вы забрали ${formatRub(result.win)}.`;
+  // Игрок забрал деньги или не успел с ответом
+  if (result.timedOut) {
+    return result.win > 0
+      ? `В прошлой игре время вышло — вы забрали ${formatRub(result.win)}.`
+      : 'В прошлой игре время вышло — попробуйте ещё раз!';
+  }
+  return result.win > 0
+    ? `В прошлой игре вы забрали ${formatRub(result.win)}.`
+    : 'В прошлой игре вы закончили без выигрыша — попробуйте ещё раз!';
 }
 
 export function StartScreen({
